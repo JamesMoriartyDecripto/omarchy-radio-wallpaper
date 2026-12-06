@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.jamesmoriartydecripto.radio-wallpaper",
+  "name": "Omarchy Radio Wallpaper",
+  "version": "1.2.0",
+  "author": "JamesMoriartyDecripto",
+  "description": "Changes the desktop wallpaper to match the Omarchy Radio track that is playing, and restores yours afterwards",
+  "kinds": [
+    "service",
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "BarWidget.qml"
+  },
+  "barWidget": {
+    "displayName": "Omarchy Radio Wallpaper",
+    "description": "Shows the matched track and pauses or resumes automatic wallpaper changes",
+    "category": "Media",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  },
+  "license": "MIT"
+}

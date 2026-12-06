@@ -1,0 +1,12 @@
+{
+  "name": "Radio wallpapers",
+  "unavailable": "Wallpaper service unavailable",
+  "changing": "Changing wallpaper…",
+  "error": "Could not change the wallpaper",
+  "paused": "Automatic changes paused",
+  "following": "Following the current track",
+  "waiting": "Waiting for an Omarchy Radio track",
+  "pause": "Pause automatic changes",
+  "resume": "Resume automatic changes",
+  "folder": "Open wallpapers folder"
+}

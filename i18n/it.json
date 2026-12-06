@@ -1,0 +1,12 @@
+{
+  "name": "Sfondi radio",
+  "unavailable": "Servizio sfondi non disponibile",
+  "changing": "Cambio sfondo in corso…",
+  "error": "Impossibile cambiare lo sfondo",
+  "paused": "Cambio automatico in pausa",
+  "following": "Sfondo associato al brano",
+  "waiting": "In attesa di un brano di Omarchy Radio",
+  "pause": "Sospendi il cambio automatico",
+  "resume": "Riprendi il cambio automatico",
+  "folder": "Apri cartella degli sfondi"
+}
