@@ -81,4 +81,4 @@ The interface is in English and Italian. To add a language, add a file to `i18n/
 
 ## License
 
-The code is under the [MIT License](LICENSE). The wallpapers in `wallpapers/`, their thumbnails in `docs/thumbnails/` and `preview.jpg` are under [CC BY 4.0](wallpapers/LICENSE.md). The track titles and artist names belong to the Omarchy Radio artists.
+The code is under the [MIT License](LICENSE). The wallpapers in `wallpapers/`, their thumbnails in `docs/thumbnails/` and `preview.jpg` are under [CC BY 4.0](wallpapers/LICENSE.md). Wallpapers 03, 07 and 17 show an AI-generated likeness of DHH, which the [wallpaper license](wallpapers/LICENSE.md#likeness-of-a-real-person) explains. The track titles and artist names belong to the Omarchy Radio artists.
