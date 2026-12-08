@@ -46,11 +46,6 @@ def save(state):
         temp.unlink(missing_ok=True)
 
 
-def is_track_wallpaper(path):
-    """True for an image this plugin applies, which must never be restored to."""
-    return any(path.parent == folder.resolve() for folder in {WALLPAPERS, BUNDLED})
-
-
 def theme_wallpaper():
     backgrounds = (CURRENT / "theme/backgrounds").glob("*")
     return next((p.resolve() for p in sorted(backgrounds)
@@ -59,13 +54,19 @@ def theme_wallpaper():
 
 def restorable(path):
     """The wallpaper to return to: the user's own, or the theme's first one."""
-    if path.is_file() and not is_track_wallpaper(path):
-        return path
-    return theme_wallpaper()
+    return path if path.is_file() else theme_wallpaper()
+
+
+def load():
+    with suppress(FileNotFoundError):
+        state = json.loads(STATE.read_text())
+        state.setdefault("applied", [state.pop("wallpaper", None)])  # 1.2.0 state
+        return state
+    return None
 
 
 def restore(state, current):
-    if current == Path(state["wallpaper"]) or is_track_wallpaper(current):
+    if str(current) in state["applied"]:
         previous = restorable(Path(state["previous"]))
         if previous is None:
             raise OSError("the previous wallpaper and theme wallpapers are unavailable")
@@ -77,9 +78,7 @@ def reconcile(action, owner, filename):
     STATE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
     with (STATE_DIR / "lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        state = None
-        with suppress(FileNotFoundError):
-            state = json.loads(STATE.read_text())
+        state = load()
         if action == "release" and (not state or state["owner"] != owner):
             return
         if not filename:
@@ -94,15 +93,18 @@ def reconcile(action, owner, filename):
             if state:
                 restore(state, current)
             raise OSError(f"wallpaper unavailable: {filename}")
-        owns_current = state and current == Path(state["wallpaper"])
+        owns_current = state and str(current) in state["applied"]
         if current == wallpaper and not owns_current:
             return  # The user selected this image independently.
         previous = restorable(Path(state["previous"]) if owns_current else current)
         if previous is None:
             raise OSError("could not save the previous wallpaper")
         if current != wallpaper:
+            # Until the switch is confirmed, either image may be on screen.
+            save({"owner": owner, "previous": str(previous),
+                  "applied": [str(current), str(wallpaper)] if owns_current else [str(wallpaper)]})
             switch(wallpaper)
-        save({"owner": owner, "previous": str(previous), "wallpaper": str(wallpaper)})
+        save({"owner": owner, "previous": str(previous), "applied": [str(wallpaper)]})
 
 
 def main():

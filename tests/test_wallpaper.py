@@ -92,13 +92,41 @@ class WallpaperTest(unittest.TestCase):
             self.module.reconcile("reconcile", "a", "")
             self.assertEqual(desktop.current, other.resolve())
 
-    def test_never_remembers_a_track_wallpaper_as_the_users(self):
-        # State lost while a track image is showing (e.g. a shell reload race).
+    def test_restores_a_catalog_image_the_user_picked(self):
         with Desktop(self.module, self.tracks / "01 - One.jpg") as desktop:
-            self.module.reconcile("reconcile", "b", "02 - Two.jpg")
-            self.assertEqual(self.state()["previous"], str(self.theme_image.resolve()))
-            self.module.reconcile("reconcile", "b", "")
-            self.assertEqual(desktop.current, self.theme_image.resolve())
+            self.module.reconcile("reconcile", "a", "02 - Two.jpg")
+            self.module.reconcile("reconcile", "a", "")
+            self.assertEqual(desktop.current, self.tracks / "01 - One.jpg")
+
+    def test_keeps_a_catalog_image_the_user_picks_during_playback(self):
+        with Desktop(self.module, self.mine) as desktop:
+            self.module.reconcile("reconcile", "a", "01 - One.jpg")
+            desktop.current = self.tracks / "02 - Two.jpg"
+            self.module.reconcile("reconcile", "a", "")
+            self.assertEqual(desktop.current, self.tracks / "02 - Two.jpg")
+
+    def test_interrupted_after_switch_still_restores(self):
+        with Desktop(self.module, self.mine) as desktop:
+            applied = desktop.switch
+
+            def switch_then_die(path):
+                applied(path)
+                raise KeyboardInterrupt
+
+            with mock.patch.object(self.module, "switch", switch_then_die):
+                with self.assertRaises(KeyboardInterrupt):
+                    self.module.reconcile("reconcile", "a", "01 - One.jpg")
+            self.module.reconcile("release", "a", "")
+            self.assertEqual(desktop.current, self.mine)
+
+    def test_interrupted_between_tracks_still_restores(self):
+        with Desktop(self.module, self.mine) as desktop:
+            self.module.reconcile("reconcile", "a", "01 - One.jpg")
+            with mock.patch.object(self.module, "switch", side_effect=KeyboardInterrupt):
+                with self.assertRaises(KeyboardInterrupt):
+                    self.module.reconcile("reconcile", "a", "02 - Two.jpg")
+            self.module.reconcile("release", "a", "")
+            self.assertEqual(desktop.current, self.mine)
 
     def test_release_by_another_owner_is_ignored(self):
         with Desktop(self.module, self.mine) as desktop:

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.jamesmoriartydecripto.radio-wallpaper",
   "name": "Omarchy Radio Wallpaper",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "author": "JamesMoriartyDecripto",
   "description": "Changes the desktop wallpaper to match the Omarchy Radio track that is playing, and restores yours afterwards",
   "kinds": [
